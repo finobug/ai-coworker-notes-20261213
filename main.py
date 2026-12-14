@@ -38,6 +38,9 @@ def write_atomically(dest: Path, text: str) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp_name, dest)
+        # mkstemp makes the temp file 0600; the grader reads the output as
+        # another user, so the finished entry must be world-readable.
+        os.chmod(dest, 0o644)
     except BaseException:
         # Never leave a stray temp file behind on failure.
         try:
